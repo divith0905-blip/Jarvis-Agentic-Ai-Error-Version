@@ -1,0 +1,10 @@
+# List of valid Gemini model names for reference
+# Replace with the correct model name as per your API provider's documentation.
+# Common options (as of 2026):
+# - gemini-pro
+# - gemini-1.0-pro
+# - gemini-1.5-pro
+# - gemini-ultra
+#
+# Example usage:
+# GEMINI_MODEL = "gemini-pro"

@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JARVIS — Intelligent System</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@300;400;500;600&family=Share+Tech+Mono&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <style>
+    :root {
+      --arc: #00d4ff;
+      --arc2: #0af;
+      --arc-dim: rgba(0, 212, 255, 0.15);
+      --arc-glow: rgba(0, 212, 255, 0.4);
+      --danger: #ff4060;
+      --warn: #ffa040;
+      --ok: #40ffaa;
+      --ok2: #00ff88;
+      --bg: #020810;
+      --bg2: #040f1c;
+      --panel: rgba(0, 20, 40, 0.85);
+      --border: rgba(0, 212, 255, 0.22);
+      --text: #c8e8ff;
+      --text-dim: rgba(200, 232, 255, 0.45);
+      --font-d: 'Orbitron', monospace;
+      --font-b: 'Rajdhani', sans-serif;
+      --font-m: 'Share Tech Mono', monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: var(--font-b);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow: hidden
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(rgba(0, 212, 255, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 212, 255, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 0;
+      animation: gridPulse 8s ease-in-out infinite
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 900px;
+      height: 900px;
+      background: radial-gradient(ellipse at center, rgba(0, 100, 200, 0.12) 0%, rgba(0, 212, 255, 0.05) 30%, transparent 70%);
+      z-index: 0;
+      animation: coreGlow 6s ease-in-out infinite
+    }
+
+    @keyframes gridPulse {
+
+      0%,
+      100% {
+        opacity: .6
+      }
+
+      50% {
+        opacity: 1
+      }
+    }
+
+    @keyframes coreGlow {
+
+      0%,
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: .8
+      }
+
+      50% {
+        transform: translate(-50%, -50%) scale(1.1);
+        opacity: 1
+      }
+    }
+
+    #app {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-rows: 60px 1fr;
+      grid-template-columns: 260px 1fr 250px;
+      height: 100vh
+    }
+  </style>
+  <style>
+    /* HEADER */
+    header {
+      grid-column: 1/-1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(2, 8, 16, .97);
+      backdrop-filter: blur(12px)
+    }
+
+    .logo {
+      font-family: var(--font-d);
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--arc);
+      letter-spacing: 6px;
+      text-shadow: 0 0 20px var(--arc-glow), 0 0 40px rgba(0, 212, 255, .2);
+      position: relative
+    }
+
+    .logo::after {
+      content: 'JUST A RATHER VERY INTELLIGENT SYSTEM';
+      position: absolute;
+      bottom: -10px;
+      left: 0;
+      font-size: 6px;
+      letter-spacing: 2px;
+      color: var(--text-dim);
+      font-family: var(--font-m);
+      white-space: nowrap
+    }
+
+    .hdr-mid {
+      display: flex;
+      align-items: center;
+      gap: 16px
+    }
+
+    #statusDot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+      animation: blink 2s ease-in-out infinite
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .4
+      }
+    }
+
+    #statusText {
+      font-family: var(--font-m);
+      font-size: 10px;
+      color: var(--ok);
+      letter-spacing: 2px;
+      text-transform: uppercase
+    }
+
+    #clock {
+      font-family: var(--font-d);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--arc);
+      letter-spacing: 3px
+    }
+
+    /* PANELS */
+    .panel-left,
+    .panel-right {
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    .panel-left {
+      border-right: 1px solid var(--border)
+    }
+
+    .panel-right {
+      border-left: 1px solid var(--border)
+    }
+
+    .panel-center {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    .sec-hdr {
+      padding: 10px 14px 7px;
+      font-family: var(--font-d);
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--arc);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0
+    }
+
+    .sec-hdr::before {
+      content: '';
+      display: block;
+      width: 3px;
+      height: 11px;
+      background: var(--arc);
+      box-shadow: 0 0 6px var(--arc)
+    }
+
+    /* SYSTEM METRICS */
+    #sysPanel {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex-shrink: 0
+    }
+
+    .metric-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px
+    }
+
+    .metric-label {
+      font-family: var(--font-m);
+      font-size: 9px;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between
+    }
+
+    .metric-value {
+      color: var(--arc);
+      font-weight: 600
+    }
+
+    .bar-track {
+      height: 3px;
+      background: rgba(0, 212, 255, .1);
+      border-radius: 2px;
+      overflow: hidden
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--arc2), var(--arc));
+      box-shadow: 0 0 6px var(--arc-glow);
+      transition: width 1s ease
+    }
+
+    .bar-fill.warn {
+      background: linear-gradient(90deg, var(--warn), #ff8020)
+    }
+
+    .bar-fill.danger {
+      background: linear-gradient(90deg, var(--danger), #ff2040)
+    }
+
+    .sys-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 0 14px 14px;
+      flex-shrink: 0
+    }
+
+    .sys-card {
+      background: rgba(0, 212, 255, .06);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      text-align: center
+    }
+
+    .sys-card .val {
+      font-family: var(--font-d);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--arc);
+      line-height: 1
+    }
+
+    .sys-card .lbl {
+      font-family: var(--font-m);
+      font-size: 7px;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+      margin-top: 3px
+    }
+
+    .sys-info-block {
+      padding: 8px 14px 14px;
+      font-family: var(--font-m);
+      font-size: 9px;
+      color: var(--text-dim);
+      line-height: 1.9;
+      letter-spacing: 1px;
+      margin-top: auto
+    }
+
+    .sys-info-block span {
+      color: var(--arc)
+    }
+  </style>
+  <style>
+    /* CHAT */
+    #chatLog {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth
+    }
+
+    #chatLog::-webkit-scrollbar {
+      width: 3px
+    }
+
+    #chatLog::-webkit-scrollbar-thumb {
+      background: var(--arc-dim);
+      border-radius: 2px
+    }
+
+    .msg {
+      display: flex;
+      gap: 8px;
+      animation: fadeUp .3s ease
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .msg.user {
+      flex-direction: row-reverse
+    }
+
+    .avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-d);
+      font-size: 8px;
+      font-weight: 800;
+      border: 1px solid var(--border)
+    }
+
+    .avatar.jarvis {
+      background: rgba(0, 212, 255, .15);
+      color: var(--arc)
+    }
+
+    .avatar.user {
+      background: rgba(255, 100, 60, .15);
+      color: #ff8060
+    }
+
+    .bubble {
+      max-width: 78%;
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+      font-family: var(--font-b)
+    }
+
+    .msg.jarvis .bubble {
+      background: rgba(0, 212, 255, .07);
+      border: 1px solid rgba(0, 212, 255, .18);
+      color: var(--text);
+      border-top-left-radius: 2px
+    }
+
+    .msg.user .bubble {
+      background: rgba(100, 180, 255, .07);
+      border: 1px solid rgba(100, 180, 255, .18);
+      color: var(--text);
+      border-top-right-radius: 2px;
+      text-align: right
+    }
+
+    .msg-time {
+      font-family: var(--font-m);
+      font-size: 9px;
+      color: var(--text-dim);
+      margin-top: 3px
+    }
+
+    /* Thinking dots */
+    .thinking .bubble {
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .dot-anim {
+      display: flex;
+      gap: 4px
+    }
+
+    .dot-anim span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--arc);
+      opacity: .4;
+      animation: dotB 1.2s ease-in-out infinite
+    }
+
+    .dot-anim span:nth-child(2) {
+      animation-delay: .2s
+    }
+
+    .dot-anim span:nth-child(3) {
+      animation-delay: .4s
+    }
+
+    @keyframes dotB {
+
+      0%,
+      80%,
+      100% {
+        opacity: .3;
+        transform: scale(.8)
+      }
+
+      40% {
+        opacity: 1;
+        transform: scale(1.2)
+      }
+    }
+
+    /* CODE BLOCK in chat */
+    .code-block {
+      margin-top: 8px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 212, 255, .25);
+      background: #0d1117
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: rgba(0, 212, 255, .1);
+      border-bottom: 1px solid rgba(0, 212, 255, .2)
+    }
+
+    .code-lang {
+      font-family: var(--font-m);
+      font-size: 9px;
+      color: var(--arc);
+      letter-spacing: 2px;
+      text-transform: uppercase
+    }
+
+    .code-actions {
+      display: flex;
+      gap: 6px
+    }
+
+    .code-btn {
+      font-family: var(--font-m);
+      font-size: 9px;
+      background: rgba(0, 212, 255, .12);
+      border: 1px solid rgba(0, 212, 255, .3);
+      color: var(--arc);
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: all .2s
+    }
+
+    .code-btn:hover {
+      background: rgba(0, 212, 255, .25);
+      border-color: var(--arc)
+    }
+
+    .code-btn.run-btn {
+      color: var(--ok);
+      border-color: rgba(64, 255, 170, .3);
+      background: rgba(64, 255, 170, .08)
+    }
+
+    .code-btn.run-btn:hover {
+      background: rgba(64, 255, 170, .2)
+    }
+
+    .code-body {
+      max-height: 320px;
+      overflow-y: auto
+    }
+
+    .code-body pre {
+      margin: 0 !important;
+      border-radius: 0 !important;
+      font-size: 12px !important;
+      line-height: 1.5 !important
+    }
+
+    .code-body::-webkit-scrollbar {
+      width: 4px
+    }
+
+    .code-body::-webkit-scrollbar-thumb {
+      background: rgba(0, 212, 255, .2)
+    }
+
+    .code-filename {
+      font-family: var(--font-m);
+      font-size: 9px;
+      color: var(--ok);
+      padding: 4px 12px;
+      background: rgba(64, 255, 170, .05);
+      border-top: 1px solid rgba(64, 255, 170, .15)
+    }
+
+    /* Run output */
+    .run-output {
+      margin-top: 6px;
+      padding: 8px 12px;
+      background: #0a0f0a;
+      border: 1px solid rgba(64, 255, 170, .2);
+      border-radius: 6px;
+      font-family: var(--font-m);
+      font-size: 11px;
+      color: var(--ok2);
+      white-space: pre-wrap;
+      max-height: 150px;
+      overflow-y: auto
+    }
+
+    .run-output.error {
+      color: var(--danger);
+      border-color: rgba(255, 64, 96, .2);
+      background: #0f0a0a
+    }
+
+    /* INPUT */
+    #inputArea {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: rgba(2, 8, 16, .95);
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      flex-shrink: 0
+    }
+
+    #msgInput {
+      flex: 1;
+      background: rgba(0, 212, 255, .06);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 13px;
+      color: var(--text);
+      font-family: var(--font-b);
+      font-size: 14px;
+      resize: none;
+      outline: none;
+      transition: border-color .2s;
+      min-height: 38px;
+      max-height: 100px
+    }
+
+    #msgInput:focus {
+      border-color: var(--arc);
+      box-shadow: 0 0 10px var(--arc-dim)
+    }
+
+    #msgInput::placeholder {
+      color: var(--text-dim)
+    }
+
+    .btn {
+      background: rgba(0, 212, 255, .12);
+      border: 1px solid var(--border);
+      color: var(--arc);
+      padding: 8px 13px;
+      border-radius: 6px;
+      font-family: var(--font-d);
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all .2s;
+      white-space: nowrap
+    }
+
+    .btn:hover {
+      background: rgba(0, 212, 255, .22);
+      border-color: var(--arc);
+      box-shadow: 0 0 12px var(--arc-dim)
+    }
+
+    .btn:active {
+      transform: scale(.96)
+    }
+
+    .btn.mic.active {
+      background: rgba(255, 64, 96, .2);
+      border-color: var(--danger);
+      color: var(--danger);
+      animation: micP 1s ease-in-out infinite
+    }
+
+    @keyframes micP {
+
+      0%,
+      100% {
+        box-shadow: 0 0 6px rgba(255, 64, 96, .4)
+      }
+
+      50% {
+        box-shadow: 0 0 20px rgba(255, 64, 96, .7)
+      }
+    }
+
+    /* QUICK CMDS */
+    #quickCmds {
+      padding: 8px 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      flex-shrink: 0
+    }
+
+    .qcmd {
+      font-family: var(--font-m);
+      font-size: 9px;
+      background: rgba(0, 212, 255, .07);
+      border: 1px solid rgba(0, 212, 255, .18);
+      color: var(--text-dim);
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all .2s;
+      letter-spacing: 1px
+    }
+
+    .qcmd:hover {
+      color: var(--arc);
+      border-color: var(--arc);
+      background: rgba(0, 212, 255, .15)
+    }
+
+    /* TASKS */
+    #taskList {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px
+    }
+
+    #taskList::-webkit-scrollbar {
+      width: 3px
+    }
+
+    #taskList::-webkit-scrollbar-thumb {
+      background: var(--arc-dim)
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 7px;
+      border-radius: 5px;
+      margin-bottom: 5px;
+      background: rgba(0, 212, 255, .04);
+      border: 1px solid rgba(0, 212, 255, .1);
+      animation: fadeUp .3s ease;
+      transition: background .2s
+    }
+
+    .task-item:hover {
+      background: rgba(0, 212, 255, .08)
+    }
+
+    .task-item.done {
+      opacity: .4
+    }
+
+    .task-item.done .task-title {
+      text-decoration: line-through
+    }
+
+    .task-check {
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      border: 1px solid var(--arc);
+      cursor: pointer;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .2s;
+      font-size: 9px
+    }
+
+    .task-check:hover {
+      background: rgba(0, 212, 255, .2)
+    }
+
+    .task-item.done .task-check {
+      background: var(--arc);
+      color: #000
+    }
+
+    .task-body {
+      flex: 1;
+      min-width: 0
+    }
+
+    .task-title {
+      font-size: 12px;
+      color: var(--text);
+      word-break: break-word
+    }
+
+    .task-time {
+      font-family: var(--font-m);
+      font-size: 8px;
+      color: var(--text-dim);
+      margin-top: 2px
+    }
+
+    .task-del {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 0 2px;
+      line-height: 1;
+      transition: color .2s
+    }
+
+    .task-del:hover {
+      color: var(--danger)
+    }
+
+    .task-empty {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 11px;
+      padding: 20px 0;
+      font-family: var(--font-m)
+    }
+
+    #addTaskArea {
+      padding: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0
+    }
+
+    #taskInput {
+      flex: 1;
+      background: rgba(0, 212, 255, .06);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 6px 9px;
+      color: var(--text);
+      font-family: var(--font-b);
+      font-size: 12px;
+      outline: none
+    }
+
+    #taskInput:focus {
+      border-color: var(--arc)
+    }
+
+    #taskInput::placeholder {
+      color: var(--text-dim)
+    }
+
+    .btn-sm {
+      background: rgba(0, 212, 255, .12);
+      border: 1px solid var(--border);
+      color: var(--arc);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all .2s
+    }
+
+    .btn-sm:hover {
+      background: rgba(0, 212, 255, .22);
+      border-color: var(--arc)
+    }
+
+    /* API KEY BANNER */
+    #keyBanner {
+      display: none;
+      margin: 8px 14px;
+      padding: 10px 14px;
+      background: rgba(255, 160, 64, .08);
+      border: 1px solid rgba(255, 160, 64, .3);
+      border-radius: 6px;
+      font-family: var(--font-m);
+      font-size: 10px;
+      color: var(--warn);
+      line-height: 1.7;
+      letter-spacing: .5px
+    }
+
+    #keyBanner a {
+      color: var(--arc);
+      text-decoration: none
+    }
+
+    #keyBanner a:hover {
+      text-decoration: underline
+    }
+
+    /* SCANLINE + CORNERS */
+    .scanline {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, .03) 2px, rgba(0, 0, 0, .03) 4px)
+    }
+
+    .corner {
+      position: fixed;
+      width: 18px;
+      height: 18px
+    }
+
+    .corner.tl {
+      top: 66px;
+      left: 6px;
+      border-top: 2px solid var(--arc);
+      border-left: 2px solid var(--arc)
+    }
+
+    .corner.tr {
+      top: 66px;
+      right: 6px;
+      border-top: 2px solid var(--arc);
+      border-right: 2px solid var(--arc)
+    }
+
+    .corner.bl {
+      bottom: 6px;
+      left: 6px;
+      border-bottom: 2px solid var(--arc);
+      border-left: 2px solid var(--arc)
+    }
+
+    .corner.br {
+      bottom: 6px;
+      right: 6px;
+      border-bottom: 2px solid var(--arc);
+      border-right: 2px solid var(--arc)
+    }
+  </style>
+</head>
+
+<body>
+  <div class="scanline"></div>
+  <div class="corner tl"></div>
+  <div class="corner tr"></div>
+  <div class="corner bl"></div>
+  <div class="corner br"></div>
+  <div id="app">
+
+    <!-- HEADER -->
+    <header>
+      <div class="logo">JARVIS</div>
+      <div class="hdr-mid">
+        <div id="statusDot"></div>
+        <div id="statusText">CONNECTING...</div>
+      </div>
+      <div id="clock">--:--:--</div>
+    </header>
+
+    <!-- LEFT: SYSTEM -->
+    <aside class="panel-left">
+      <div class="sec-hdr">System Monitor</div>
+      <div id="keyBanner">
+        ⚠ AI core offline — API key invalid or missing.<br>
+        Generate a <strong>new</strong> key at <a href="https://aistudio.google.com/app/apikey"
+          target="_blank">aistudio.google.com/app/apikey</a><br>
+        Paste it below and click ACTIVATE — no restart needed.
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <input id="keyInput" type="password" placeholder="AIzaSy..."
+            style="flex:1;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.3);border-radius:4px;padding:5px 9px;color:var(--text);font-family:var(--font-m);font-size:10px;outline:none">
+          <button onclick="activateKey()"
+            style="background:rgba(64,255,170,.15);border:1px solid rgba(64,255,170,.4);color:var(--ok);font-family:var(--font-d);font-size:8px;padding:5px 10px;border-radius:4px;cursor:pointer;letter-spacing:1px">ACTIVATE</button>
+        </div>
+        <div id="keyStatus" style="margin-top:5px;font-size:9px"></div>
+      </div>
+      <div id="sysPanel">
+        <div class="metric-item">
+          <div class="metric-label"><span>CPU</span><span class="metric-value" id="cpuVal">--</span></div>
+          <div class="bar-track">
+            <div class="bar-fill" id="cpuBar" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-label"><span>RAM</span><span class="metric-value" id="ramVal">--</span></div>
+          <div class="bar-track">
+            <div class="bar-fill" id="ramBar" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-label"><span>DISK</span><span class="metric-value" id="diskVal">--</span></div>
+          <div class="bar-track">
+            <div class="bar-fill" id="diskBar" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-label"><span>BATTERY</span><span class="metric-value" id="batVal">--</span></div>
+          <div class="bar-track">
+            <div class="bar-fill" id="batBar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sys-grid">
+        <div class="sys-card">
+          <div class="val" id="cpuBig">--</div>
+          <div class="lbl">CPU %</div>
+        </div>
+        <div class="sys-card">
+          <div class="val" id="ramBig">--</div>
+          <div class="lbl">RAM GB</div>
+        </div>
+        <div class="sys-card">
+          <div class="val" id="batBig">--</div>
+          <div class="lbl">BATTERY</div>
+        </div>
+        <div class="sys-card">
+          <div class="val" id="diskBig">--</div>
+          <div class="lbl">DISK FREE</div>
+        </div>
+      </div>
+      <div class="sys-info-block">
+        <div>OS: <span id="osPlatform">--</span></div>
+        <div>DATE: <span id="sysDate">--</span></div>
+        <div>HOST: <span id="sysHost">--</span></div>
+        <div>PYTHON: <span id="sysPy">--</span></div>
+      </div>
+    </aside>
+
+    <!-- CENTER: CHAT -->
+    <main class="panel-center">
+      <div id="chatLog">
+        <div class="msg jarvis">
+          <div class="avatar jarvis">J</div>
+          <div>
+            <div class="bubble">Good day. JARVIS online. I can answer questions, write code, create files, explain code,
+              and more. How may I assist you?</div>
+            <div class="msg-time" id="bootTime">--</div>
+          </div>
+        </div>
+      </div>
+      <div id="quickCmds">
+        <span class="qcmd" onclick="sendQ('What time is it?')">TIME</span>
+        <span class="qcmd" onclick="sendQ('Show system status')">STATUS</span>
+        <span class="qcmd" onclick="sendQ('What is my battery level?')">BATTERY</span>
+        <span class="qcmd" onclick="sendQ('Tell me a joke')">JOKE</span>
+        <span class="qcmd" onclick="sendQ('Flip a coin')">COIN FLIP</span>
+        <span class="qcmd" onclick="sendQ('Motivate me')">MOTIVATE</span>
+        <span class="qcmd" onclick="sendQ('Write a Python script to list all files in a folder')">CODE EXAMPLE</span>
+        <span class="qcmd" onclick="sendQ('Create a file called hello.py that prints Hello World')">CREATE FILE</span>
+        <span class="qcmd" onclick="sendQ('Write an HTML webpage with a dark theme')">HTML PAGE</span>
+        <span class="qcmd" onclick="sendQ('Who are you?')">ABOUT</span>
+      </div>
+      <div id="inputArea">
+        <button class="btn mic" id="micBtn" onclick="startVoice()" title="Voice Input">🎙</button>
+        <button class="btn" id="voiceToggleBtn" onclick="toggleVoice()" title="Voice ON — click to mute"
+          style="padding:8px 10px;color:var(--ok)">🔊</button>
+        <textarea id="msgInput" rows="1"
+          placeholder="Ask Jarvis anything, or say 'write python code to...' or 'create a file called...'"
+          onkeydown="handleKey(event)"></textarea>
+        <button class="btn" onclick="sendMessage()">SEND</button>
+      </div>
+    </main>
+
+    <!-- RIGHT: TASKS -->
+    <aside class="panel-right">
+      <div class="sec-hdr">Task Manager</div>
+      <div id="taskList">
+        <div class="task-empty">NO ACTIVE TASKS</div>
+      </div>
+      <div id="addTaskArea">
+        <input type="text" id="taskInput" placeholder="Add task..." onkeydown="if(event.key==='Enter')addTask()">
+        <button class="btn-sm" onclick="addTask()">+</button>
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    const API = 'http://127.0.0.1:7477';
+    let connected = false;
+
+    // ── CLOCK ──────────────────────────────────────────────────────────────────
+    function updateClock() {
+      const n = new Date();
+      document.getElementById('clock').textContent = n.toTimeString().slice(0, 8);
+      document.getElementById('bootTime').textContent =
+        n.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    setInterval(updateClock, 1000); updateClock();
+
+    // ── STATUS POLL ────────────────────────────────────────────────────────────
+    async function pollStatus() {
+      try {
+        const r = await fetch(API + '/api/status', { signal: AbortSignal.timeout(2500) });
+        const d = await r.json();
+        connected = true;
+        document.getElementById('keyBanner').style.display = 'none';
+        setStatus('ONLINE', 'var(--ok)');
+        updateSys(d.system);
+        renderTasks(d.tasks);
+      } catch {
+        connected = false;
+        setStatus('BACKEND OFFLINE', 'var(--warn)');
+      }
+    }
+    setInterval(pollStatus, 3000); pollStatus();
+
+    function setStatus(txt, color) {
+      document.getElementById('statusText').textContent = txt;
+      document.getElementById('statusText').style.color = color;
+      document.getElementById('statusDot').style.background = color;
+      document.getElementById('statusDot').style.boxShadow = `0 0 8px ${color}`;
+    }
+
+    // ── API KEY SETUP ──────────────────────────────────────────────────────────
+    async function activateKey() {
+      const inp = document.getElementById('keyInput');
+      const key = inp.value.trim();
+      const status = document.getElementById('keyStatus');
+      if (!key) { status.style.color = 'var(--warn)'; status.textContent = '⚠ Paste your key first.'; return; }
+      if (!key.startsWith('AIza')) { status.style.color = 'var(--warn)'; status.textContent = '⚠ Gemini keys start with AIza...'; return; }
+      status.style.color = 'var(--arc)'; status.textContent = 'Testing key...';
+      try {
+        const r = await fetch(API + '/api/setkey', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key }) });
+        const d = await r.json();
+        if (d.ok) {
+          status.style.color = 'var(--ok)'; status.textContent = '✓ ' + d.message;
+          document.getElementById('keyBanner').style.display = 'none';
+          setStatus('ONLINE', 'var(--ok)');
+          addMsg('jarvis', 'API key activated. I am fully online now, Divith. How may I assist you?');
+          inp.value = '';
+        } else {
+          status.style.color = 'var(--danger)'; status.textContent = '✗ ' + d.error;
+        }
+      } catch (e) {
+        status.style.color = 'var(--danger)'; status.textContent = '✗ Server error: ' + e.message;
+      }
+    }
+
+    // Allow Enter key in the key input
+    document.addEventListener('DOMContentLoaded', () => {
+      const ki = document.getElementById('keyInput');
+      if (ki) ki.addEventListener('keydown', e => { if (e.key === 'Enter') activateKey(); });
+    });
+    function updateSys(s) {
+      if (!s) return;
+      setBar('cpu', s.cpu_percent); setBar('ram', s.ram_percent);
+      setBar('disk', s.disk_percent);
+      if (s.battery !== undefined) setBar('bat', s.battery);
+      document.getElementById('cpuBig').textContent = (s.cpu_percent ?? '--') + '%';
+      document.getElementById('ramBig').textContent = s.ram_used_gb ?? '--';
+      document.getElementById('batBig').textContent = s.battery !== undefined ? s.battery + '%' : '--';
+      document.getElementById('diskBig').textContent = s.disk_free_gb ? s.disk_free_gb + 'G' : '--';
+      document.getElementById('osPlatform').textContent = s.platform || '--';
+      document.getElementById('sysDate').textContent = s.date || '--';
+      document.getElementById('sysHost').textContent = s.node || '--';
+      document.getElementById('sysPy').textContent = s.python || '--';
+    }
+    function setBar(id, pct) {
+      const v = document.getElementById(id + 'Val');
+      const b = document.getElementById(id + 'Bar');
+      if (!v || !b || pct === undefined) return;
+      v.textContent = pct + '%';
+      b.style.width = pct + '%';
+      b.className = 'bar-fill' + (pct > 90 ? ' danger' : pct > 70 ? ' warn' : '');
+    }
+
+    // ── CHAT ───────────────────────────────────────────────────────────────────
+    function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>'); }
+
+    function addMsg(role, text) {
+      const log = document.getElementById('chatLog');
+      const div = document.createElement('div');
+      div.className = 'msg ' + role;
+      const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      div.innerHTML = `<div class="avatar ${role}">${role === 'jarvis' ? 'J' : 'U'}</div>
+    <div><div class="bubble">${esc(text)}</div><div class="msg-time">${t}</div></div>`;
+      log.appendChild(div); log.scrollTop = log.scrollHeight;
+      return div;
+    }
+
+    function addThinking() {
+      const log = document.getElementById('chatLog');
+      const div = document.createElement('div');
+      div.className = 'msg jarvis thinking';
+      div.innerHTML = `<div class="avatar jarvis">J</div>
+    <div><div class="bubble"><div class="dot-anim"><span></span><span></span><span></span></div></div></div>`;
+      log.appendChild(div); log.scrollTop = log.scrollHeight;
+      return div;
+    }
+
+    function addCodeBlock(code, language, filename, filepath, action) {
+      const log = document.getElementById('chatLog');
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'animation:fadeUp .3s ease;margin-left:34px';
+
+      const lang = language || 'python';
+      const canRun = lang === 'python' && filepath;
+      const escaped = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      wrap.innerHTML = `
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">${lang}</span>
+        <div class="code-actions">
+          ${canRun ? `<button class="code-btn run-btn" onclick="runCode('${filepath.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}',this)">▶ RUN</button>` : ''}
+          <button class="code-btn" onclick="copyCode(this)">COPY</button>
+          ${filepath ? `<button class="code-btn" onclick="openFolder('${filepath.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')">OPEN FOLDER</button>` : ''}
+        </div>
+      </div>
+      <div class="code-body"><pre><code class="language-${lang}">${escaped}</code></pre></div>
+      ${filename ? `<div class="code-filename">📄 ${filename}</div>` : ''}
+    </div>`;
+
+      log.appendChild(wrap);
+      wrap.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+      log.scrollTop = log.scrollHeight;
+      return wrap;
+    }
+
+    async function sendMessage() {
+      const inp = document.getElementById('msgInput');
+      const msg = inp.value.trim();
+      if (!msg) return;
+      inp.value = ''; inp.style.height = 'auto';
+      addMsg('user', msg);
+
+      if (!connected) {
+        addMsg('jarvis', '⚠ Backend offline. Run: python server.py — then refresh.');
+        return;
+      }
+
+      const thinking = addThinking();
+      setStatus('PROCESSING...', 'var(--arc)');
+
+      try {
+        const r = await fetch(API + '/api/chat', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: msg })
+        });
+        const d = await r.json();
+        thinking.remove();
+        setStatus('ONLINE', 'var(--ok)');
+
+        if (d.error) { addMsg('jarvis', '⚠ ' + d.error); return; }
+
+        // Check if AI is offline (key missing or invalid) — show the key panel
+        if (d.reply && (
+          d.reply.includes('aistudio.google.com') ||
+          d.reply.toLowerCase().includes('api key is invalid') ||
+          d.reply.toLowerCase().includes('api core is offline') ||
+          d.reply.toLowerCase().includes('gemini_api_key')
+        )) {
+          document.getElementById('keyBanner').style.display = 'block';
+        }
+
+        addMsg('jarvis', d.reply);
+
+        // Voice output — speak the reply
+        if (d.code && d.filename) {
+          speakReply(`Done. I've written the code and saved it as ${d.filename}.`);
+        } else {
+          speakReply(d.reply);
+        }
+
+        // Show code block if code was generated
+        if (d.code) {
+          addCodeBlock(d.code, d.language, d.filename, d.filepath, d.action);
+        }
+
+        if (d.tasks) renderTasks(d.tasks);
+        if (d.system) updateSys(d.system);
+        if (d.exit) setTimeout(() => { addMsg('jarvis', 'Shutting down...'); }, 1000);
+
+      } catch (e) {
+        thinking.remove();
+        setStatus('ONLINE', 'var(--ok)');
+        addMsg('jarvis', '⚠ Request failed: ' + e.message);
+      }
+    }
+
+    function sendQ(q) { document.getElementById('msgInput').value = q; sendMessage(); }
+
+    function handleKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+      const el = e.target;
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+    }
+
+    // ── CODE ACTIONS ───────────────────────────────────────────────────────────
+    function copyCode(btn) {
+      const code = btn.closest('.code-block').querySelector('code').textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = 'COPIED!';
+        setTimeout(() => { btn.textContent = 'COPY'; }, 2000);
+      });
+    }
+
+    async function runCode(filepath, btn) {
+      btn.textContent = 'RUNNING...';
+      btn.disabled = true;
+      const block = btn.closest('.code-block');
+
+      // Remove old output
+      const old = block.parentElement.querySelector('.run-output');
+      if (old) old.remove();
+
+      try {
+        const r = await fetch(API + '/api/code/run', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filepath })
+        });
+        const d = await r.json();
+        const out = document.createElement('div');
+        out.className = 'run-output' + (d.error ? ' error' : '');
+        out.textContent = d.error ? '⚠ ' + d.error : (d.output || '(no output)');
+        block.parentElement.appendChild(out);
+      } catch (e) {
+        const out = document.createElement('div');
+        out.className = 'run-output error';
+        out.textContent = '⚠ ' + e.message;
+        block.parentElement.appendChild(out);
+      }
+      btn.textContent = '▶ RUN'; btn.disabled = false;
+    }
+
+    async function openFolder(filepath) {
+      // Ask Jarvis to open the folder containing the file
+      const folder = filepath.replace(/[^\\\/]+$/, '');
+      await fetch(API + '/api/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'open explorer' })
+      });
+      // Also try directly
+      try { await fetch(API + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: `open ${folder}` }) }); } catch { }
+    }
+
+    // ── VOICE ──────────────────────────────────────────────────────────────────
+    let voiceEnabled = true;  // voice output toggle
+
+    async function speakReply(text) {
+      if (!voiceEnabled || !connected) return;
+      // Strip any leftover markdown/symbols before speaking
+      const clean = text.replace(/[*#`_]/g, '').replace(/<[^>]+>/g, '').trim();
+      if (!clean) return;
+      try {
+        await fetch(API + '/api/speak', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: clean })
+        });
+      } catch { /* silent fail — voice is optional */ }
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      const btn = document.getElementById('voiceToggleBtn');
+      if (voiceEnabled) {
+        btn.textContent = '🔊';
+        btn.title = 'Voice ON — click to mute';
+        btn.style.color = 'var(--ok)';
+      } else {
+        btn.textContent = '🔇';
+        btn.title = 'Voice OFF — click to unmute';
+        btn.style.color = 'var(--text-dim)';
+      }
+    }
+
+    let micActive = false;
+    async function startVoice() {
+      if (!connected) { addMsg('jarvis', 'Backend must be running for voice input.'); return; }
+      if (micActive) return;
+      micActive = true;
+      const btn = document.getElementById('micBtn');
+      btn.classList.add('active'); btn.textContent = '🔴';
+      setStatus('LISTENING...', 'var(--danger)');
+      try {
+        const r = await fetch(API + '/api/listen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const d = await r.json();
+        if (d.text) { document.getElementById('msgInput').value = d.text; sendMessage(); }
+        else addMsg('jarvis', 'I didn\'t catch that. Please try again.');
+      } catch (e) { addMsg('jarvis', 'Voice input failed: ' + e.message); }
+      micActive = false;
+      btn.classList.remove('active'); btn.textContent = '🎙';
+      setStatus('ONLINE', 'var(--ok)');
+    }
+
+    // ── TASKS ──────────────────────────────────────────────────────────────────
+    function renderTasks(tasks) {
+      const list = document.getElementById('taskList');
+      if (!tasks || tasks.length === 0) { list.innerHTML = '<div class="task-empty">NO ACTIVE TASKS</div>'; return; }
+      list.innerHTML = '';
+      tasks.slice().reverse().forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'task-item' + (t.done ? ' done' : '');
+        div.innerHTML = `
+      <div class="task-check" onclick="completeTask(${t.id})">${t.done ? '✓' : ''}</div>
+      <div class="task-body">
+        <div class="task-title">${esc(t.title)}</div>
+        <div class="task-time">${new Date(t.created).toLocaleDateString()}</div>
+      </div>
+      <button class="task-del" onclick="deleteTask(${t.id})">×</button>`;
+        list.appendChild(div);
+      });
+    }
+
+    function addTask() {
+      const inp = document.getElementById('taskInput');
+      const title = inp.value.trim(); if (!title) return;
+      inp.value = '';
+      sendQ('Add task: ' + title);
+    }
+
+    async function completeTask(id) {
+      if (!connected) return;
+      const r = await fetch(API + '/api/task/complete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+      renderTasks((await r.json()).tasks);
+    }
+
+    async function deleteTask(id) {
+      if (!connected) return;
+      const r = await fetch(API + '/api/task/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+      renderTasks((await r.json()).tasks);
+    }
+  </script>
+</body>
+
+</html>
